@@ -1,0 +1,21 @@
+{
+  "name": "flowclip",
+  "version": "1.2.0",
+  "private": true,
+  "description": "Turn what you learned into an animated flow video (MP4 + GIF)",
+  "license": "MIT",
+  "author": "Abdul Basith N",
+  "main": "src/cli.js",
+  "bin": {
+    "flowclip": "src/cli.js"
+  },
+  "scripts": {
+    "start": "node src/cli.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "playwright-core": "1.63.0"
+  }
+}

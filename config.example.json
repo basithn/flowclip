@@ -1,0 +1,33 @@
+{
+  "ai": {
+    "provider": "anthropic",
+    "anthropic": {
+      "apiKey": "PASTE_YOUR_ANTHROPIC_API_KEY_HERE",
+      "model": "claude-sonnet-5-5"
+    },
+    "openai": {
+      "apiKey": "PASTE_YOUR_OPENAI_API_KEY_HERE",
+      "model": "gpt-6-luna"
+    }
+  },
+  "branding": {
+    "credit": "Your Name",
+    "creditNote": "Follow for more",
+    "hashtags": [
+      "#learning"
+    ]
+  },
+  "video": {
+    "format": "both",
+    "fps": 30,
+    "stepMs": 1100,
+    "theme": "dark",
+    "bitrate": 8000000,
+    "gifFps": 15,
+    "gifWidth": 1080,
+    "gifMaxMB": 5
+  },
+  "browser": {
+    "path": ""
+  }
+}

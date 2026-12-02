@@ -1,0 +1,288 @@
+{
+  "presets": [
+    {
+      "id": "classic",
+      "name": "Classic"
+    },
+    {
+      "id": "minimal",
+      "name": "Minimal",
+      "dark": {
+        "bg": "#111111",
+        "panel": "#1b1b1b",
+        "line": "#3d3d3d",
+        "text": "#f5f5f5",
+        "muted": "#b0b0b0",
+        "body": "#dddddd",
+        "tip": "#c8c8c8",
+        "gold": "#e8e8e8",
+        "accent": "#7fb2ff",
+        "footer": "#f5f5f5",
+        "credit": "#8c8c8c",
+        "ink": "#111111",
+        "palette": [
+          "#7fb2ff",
+          "#d0d0d0",
+          "#9cc3ff",
+          "#bdbdbd",
+          "#a9ccff",
+          "#e0e0e0",
+          "#8fbaff",
+          "#c6c6c6",
+          "#b7d4ff",
+          "#d8d8d8"
+        ]
+      },
+      "light": {
+        "bg": "#ffffff",
+        "panel": "#f6f6f6",
+        "line": "#d4d4d4",
+        "text": "#141414",
+        "muted": "#555555",
+        "body": "#2b2b2b",
+        "tip": "#444444",
+        "gold": "#333333",
+        "accent": "#1557c0",
+        "footer": "#141414",
+        "credit": "#6e6e6e",
+        "ink": "#ffffff",
+        "palette": [
+          "#1557c0",
+          "#333333",
+          "#1f4e99",
+          "#4a4a4a",
+          "#2563b8",
+          "#262626",
+          "#174a8f",
+          "#555555",
+          "#0f4c9c",
+          "#3d3d3d"
+        ]
+      }
+    },
+    {
+      "id": "blueprint",
+      "name": "Blueprint",
+      "dark": {
+        "bg": "#0b2545",
+        "panel": "#12315a",
+        "line": "#3d6591",
+        "text": "#f1f7ff",
+        "muted": "#b4cdea",
+        "body": "#dbe9fa",
+        "tip": "#9fe8c4",
+        "gold": "#ffd166",
+        "accent": "#6fd3ff",
+        "footer": "#9adcff",
+        "credit": "#8fabcb",
+        "ink": "#0b2545",
+        "palette": [
+          "#6fd3ff",
+          "#ffd166",
+          "#9fe8c4",
+          "#ffb3a7",
+          "#b9c8ff",
+          "#f4a6d7",
+          "#8ff0f0",
+          "#d7c2ff",
+          "#c8ee8a",
+          "#ffc48c"
+        ]
+      },
+      "light": {
+        "bg": "#eef5fc",
+        "panel": "#ffffff",
+        "line": "#a9c4e2",
+        "text": "#0b2545",
+        "muted": "#3f5a7a",
+        "body": "#1c3a5e",
+        "tip": "#0f6b4a",
+        "gold": "#8a5a00",
+        "accent": "#0a66b0",
+        "footer": "#0b4f8a",
+        "credit": "#55708f",
+        "ink": "#ffffff",
+        "palette": [
+          "#0a66b0",
+          "#8a5a00",
+          "#0f6b4a",
+          "#a8392b",
+          "#3f4fb5",
+          "#9b2f74",
+          "#0a6a73",
+          "#6a3fa8",
+          "#44690f",
+          "#9a4a0c"
+        ]
+      }
+    },
+    {
+      "id": "pastel",
+      "name": "Pastel",
+      "dark": {
+        "bg": "#262335",
+        "panel": "#312d44",
+        "line": "#57516f",
+        "text": "#faf7ff",
+        "muted": "#c9c2de",
+        "body": "#e8e3f5",
+        "tip": "#b5ead7",
+        "gold": "#ffe5a8",
+        "accent": "#ffb7b2",
+        "footer": "#d9c2ff",
+        "credit": "#a29bbb",
+        "ink": "#262335",
+        "palette": [
+          "#ffb7b2",
+          "#d9c2ff",
+          "#b5ead7",
+          "#ffe5a8",
+          "#aecbfa",
+          "#ffc6e0",
+          "#b8e8f0",
+          "#f0c9f5",
+          "#d4edaa",
+          "#ffd3b0"
+        ]
+      },
+      "light": {
+        "bg": "#fdf8f3",
+        "panel": "#ffffff",
+        "line": "#e8d9cf",
+        "text": "#3a2f45",
+        "muted": "#6b5d78",
+        "body": "#4b3f57",
+        "tip": "#3d6b57",
+        "gold": "#80601c",
+        "accent": "#a34a57",
+        "footer": "#6d4f9c",
+        "credit": "#7a6d84",
+        "ink": "#ffffff",
+        "palette": [
+          "#a34a57",
+          "#6d4f9c",
+          "#3d6b57",
+          "#80601c",
+          "#44669e",
+          "#984a74",
+          "#2f6a76",
+          "#844a8c",
+          "#56682c",
+          "#96532f"
+        ]
+      }
+    },
+    {
+      "id": "neon",
+      "name": "Neon",
+      "dark": {
+        "bg": "#050508",
+        "panel": "#0e0e16",
+        "line": "#34344f",
+        "text": "#ffffff",
+        "muted": "#b5b5d0",
+        "body": "#e2e2f5",
+        "tip": "#39ff9c",
+        "gold": "#ffe600",
+        "accent": "#ff2bd6",
+        "footer": "#00e5ff",
+        "credit": "#8585a8",
+        "ink": "#050508",
+        "palette": [
+          "#00e5ff",
+          "#ff4fe0",
+          "#39ff9c",
+          "#ffe600",
+          "#6ea8ff",
+          "#ff5c8a",
+          "#2ffff0",
+          "#c98bff",
+          "#b6ff3b",
+          "#ff9a3d"
+        ]
+      },
+      "light": {
+        "bg": "#fbfbff",
+        "panel": "#ffffff",
+        "line": "#cfcfee",
+        "text": "#0c0c1c",
+        "muted": "#4a4a68",
+        "body": "#23233d",
+        "tip": "#00733f",
+        "gold": "#7a5c00",
+        "accent": "#c4009f",
+        "footer": "#5a1fd6",
+        "credit": "#6a6a88",
+        "ink": "#ffffff",
+        "palette": [
+          "#0062cc",
+          "#c4009f",
+          "#00733f",
+          "#7a5c00",
+          "#3b36d9",
+          "#cc0052",
+          "#006d75",
+          "#7b1fd6",
+          "#3f6e00",
+          "#b34700"
+        ]
+      }
+    },
+    {
+      "id": "contrast",
+      "name": "High Contrast",
+      "dark": {
+        "bg": "#000000",
+        "panel": "#000000",
+        "line": "#9a9a9a",
+        "text": "#ffffff",
+        "muted": "#e0e0e0",
+        "body": "#ffffff",
+        "tip": "#5cff8a",
+        "gold": "#ffdd00",
+        "accent": "#ffdd00",
+        "footer": "#ffffff",
+        "credit": "#cfcfcf",
+        "ink": "#000000",
+        "palette": [
+          "#ffdd00",
+          "#4dd2ff",
+          "#5cff8a",
+          "#ff9d5c",
+          "#ff8ad8",
+          "#ffffff",
+          "#66fff2",
+          "#d0a8ff",
+          "#c8ff4d",
+          "#ffb3b3"
+        ]
+      },
+      "light": {
+        "bg": "#ffffff",
+        "panel": "#ffffff",
+        "line": "#555555",
+        "text": "#000000",
+        "muted": "#222222",
+        "body": "#000000",
+        "tip": "#005a23",
+        "gold": "#6b4a00",
+        "accent": "#0033a0",
+        "footer": "#000000",
+        "credit": "#333333",
+        "ink": "#ffffff",
+        "palette": [
+          "#0033a0",
+          "#8b0000",
+          "#005a23",
+          "#6b4a00",
+          "#4b0082",
+          "#99004d",
+          "#004f59",
+          "#5a2d82",
+          "#2f4f00",
+          "#8a3300"
+        ]
+      }
+    }
+  ]
+}

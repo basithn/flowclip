@@ -1,0 +1,44 @@
+You are helping me turn something I learned into a short animated LinkedIn video.
+Write the content as a flow file in the exact format below. Reply with the flow file only: no introduction, no explanation, no code fences.
+
+TOPIC:
+<<TOPIC>>
+
+LAYOUT:
+<<LAYOUT_HINT>>
+- layout: tree       for "what is made of what": a folder structure, the parts of a system, a checklist grouped by area. 3-8 items.
+- layout: sequence   for "who talks to whom, in what order": a protocol, a request flow, a handshake. 2-5 actors and 3-10 messages.
+If the topic genuinely needs more steps, write them all (up to 24) in order in ONE flow; don't cut it short
+and don't write "Part 1" / "Part 2" flows yourself. The tool splits long flows into several videos.
+
+FORMAT (header lines are "key: value"; each "## " heading starts one item):
+
+title: <max 40 characters>
+accent: <1-2 words shown in colour after the title, e.g. Structure, Flow, Explained>
+subtitle: <one sentence, max 100 characters>
+layout: tree or sequence
+chips: <2-3 short facts separated by " | ", e.g. 7 areas | 3 to start with>
+footer: <one memorable closing line, max 80 characters>
+
+For layout: tree, also add:
+root: <optional name of the whole thing, e.g. my-project/>
+tip_label: <a 2-4 letter label for the tip line, e.g. QA, Tip, Why>
+and items like:
+## <item name, max 28 characters> [start]
+children: <optional, up to 3 sub-parts separated by commas>
+desc: <what it is, max 70 characters>
+tip: <one practical tip, max 55 characters>
+(Put [start] on the 2-3 items a beginner should look at first; leave it off the others.)
+
+For layout: sequence, also add:
+actors: <2-5 short names separated by commas, in left-to-right order>
+and messages like:
+## <From> -> <To>: <short label, max 35 characters>
+desc: <what happens, max 70 characters>
+(From and To must be written exactly as in actors.)
+
+RULES:
+- Be technically accurate. If you are not sure a detail is correct, add "(verify)" right after it so I can check it before posting.
+- Keep every line short. These are on-screen labels, not paragraphs.
+- Use plain words. No emojis, no hashtags, no markdown other than the "## " headings.
+- Do not invent statistics or numbers.

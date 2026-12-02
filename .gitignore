@@ -1,0 +1,17 @@
+# secrets and personal settings
+config.json
+.env
+.env.*
+style-choice.json
+
+# generated
+outputs/
+node_modules/
+
+# local runtime, backups, archives
+node/
+_backup*/
+*.zip
+*.log
+.DS_Store
+Thumbs.db
