@@ -5,7 +5,7 @@ Turn what you learned into an animated flow video (MP4 + GIF) from a short text 
 <img src="docs/demo.gif" alt="flowclip demo" width="420">
 
 - Two layouts: **tree** (what is made of what) and **sequence** (who talks to whom, in what order)
-- Write the flow yourself, use any chatbot with the bundled prompt, or let Anthropic / OpenAI draft it with your API key
+- Write the flow yourself, use any chatbot with the bundled prompt, or let OpenAI draft it with your API key
 - 6 styles in dark and light, custom fonts, long flows split into parts
 - Ready-to-paste caption for each video
 - Rendering happens locally in Edge or Chrome
@@ -51,7 +51,7 @@ The paths for `config.json` and outputs elsewhere on this page apply to the proj
 
 ## API key (optional)
 
-Only needed if you want the AI to draft flows. Set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, or put the key in `config.json` (created from `config.example.json` on first run). For OpenAI, also set `"provider": "openai"`.
+Only needed if you want the AI to draft flows. It uses OpenAI: set `OPENAI_API_KEY`, or put your key in `config.json` (created from `config.example.json` on first run).
 
 `config.json` is git-ignored. Never commit it or share it. When you use the AI option, your topic text is sent to the provider you chose.
 
@@ -76,4 +76,4 @@ docs/                 usage guide and demo
 
 [MIT](LICENSE). Bundled libraries and fonts keep their own licences: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Not affiliated with or endorsed by LinkedIn, Instagram, Anthropic or OpenAI.
+Not affiliated with or endorsed by LinkedIn, Instagram or OpenAI.

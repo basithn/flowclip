@@ -31,9 +31,8 @@ If the MP4 can't be made on a PC, the tool still makes the GIF and tells you why
 
 ```text
 Open config.json (in this folder; created on first run) in Notepad and replace
-  PASTE_YOUR_ANTHROPIC_API_KEY_HERE   with your Anthropic key, or
-  PASTE_YOUR_OPENAI_API_KEY_HERE      with your OpenAI key and set "provider": "openai".
-Instead of the file you can set the ANTHROPIC_API_KEY or OPENAI_API_KEY environment variable.
+  PASTE_YOUR_OPENAI_API_KEY_HERE   with your OpenAI key.
+Instead of the file you can set the OPENAI_API_KEY environment variable.
 Keep config.json private once it holds a key: don't share or commit it.
 ```
 
