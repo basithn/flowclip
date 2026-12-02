@@ -3,6 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 
+const { CONFIG } = require('./paths');
+
 const PLACEHOLDER = /^PASTE_YOUR_/;
 
 function promptTemplate() {
@@ -22,7 +24,7 @@ function resolveKey(cfg) {
   const envKey = provider === 'anthropic' ? process.env.ANTHROPIC_API_KEY : process.env.OPENAI_API_KEY;
   const key = envKey || p.apiKey;
   if (!key || PLACEHOLDER.test(key)) {
-    throw new Error(`No ${provider} API key. Open config.json (next to flowclip.cmd) and replace ${p.apiKey || 'the apiKey value'} with your key.`);
+    throw new Error(`No ${provider} API key. Open ${CONFIG} and replace ${p.apiKey || 'the apiKey value'} with your key.`);
   }
   return { provider, key, model: p.model, baseUrl: p.baseUrl };
 }

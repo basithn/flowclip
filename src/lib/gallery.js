@@ -1,4 +1,4 @@
-// The style and font menus, and the sample pictures in outputs/style-previews.
+// The style and font menus, and the sample pictures in the style-previews output folder.
 'use strict';
 const fs = require('fs');
 const path = require('path');

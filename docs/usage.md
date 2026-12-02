@@ -2,6 +2,8 @@
 
 ## Start
 
+The folders below are for the project-folder setup. For an npm install, see "Installed with npm" in the README.
+
 ```text
 Double-click flowclip.cmd. A menu opens:
   1  Let the AI draft the flow     (needs an API key, see below)

@@ -15,17 +15,19 @@ const split = require('./lib/split');
 const styles = require('./lib/styles');
 const gallery = require('./lib/gallery');
 const { homeScreen } = require('./lib/home');
+const paths = require('./lib/paths');
 
-const ROOT = path.join(__dirname, '..');
-const OUT = path.join(ROOT, 'outputs');
+const { ROOT, OUT } = paths;
 const VERSION = '1.2.0';
 
 function loadConfig() {
-  const p = path.join(ROOT, 'config.json');
+  const p = paths.CONFIG;
+  fs.mkdirSync(paths.DATA, { recursive: true });
+  fs.mkdirSync(paths.USER_FONTS, { recursive: true });
   // First run: create the private config from the template (config.json is git-ignored).
   if (!fs.existsSync(p)) fs.copyFileSync(path.join(ROOT, 'config.example.json'), p, fs.constants.COPYFILE_EXCL);
   try { return JSON.parse(fs.readFileSync(p, 'utf8')); }
-  catch (e) { throw new Error(`config.json could not be read (${e.message}). It must sit next to flowclip.cmd.`); }
+  catch (e) { throw new Error(`config.json could not be read (${e.message}). File: ${p}`); }
 }
 
 // ---------- terminal helpers ----------
@@ -325,7 +327,7 @@ function samples(open = true) {
 async function menu(cfg) {
   say(homeScreen({ version: VERSION }));
   for (;;) {
-    say(`\n  ${c.bold('1')}  Let the AI draft the flow ${c.grey('(needs an API key in config.json)')}`);
+    say(`\n  ${c.bold('1')}  Let the AI draft the flow ${c.grey(`(needs an API key in ${paths.CONFIG})`)}`);
     say(`  ${c.bold('2')}  Use my own flow ${c.grey('(load a file or paste it)')}`);
     say(`  ${c.bold('3')}  Get the sample files and the AI prompt`);
     say(`  ${c.bold('4')}  Styles and fonts ${c.grey('(look at the samples, set your default)')}`);
@@ -377,11 +379,12 @@ function help() {
       --split[=6]                 split a long flow into several videos of about 6 steps each
       --style=blueprint           colour style (see assets/themes/presets.json)
       --theme=dark|light
-      --font="My Font.ttf"        a file in the assets/fonts folder, or "default"
-  flowclip previews             redraw the style sample pictures in outputs/style-previews
+      --font="My Font.ttf"        a font file name, or "default"
+  flowclip previews             redraw the style sample pictures
 
-  Files are saved under the "outputs" folder next to flowclip.cmd.
-  API keys and settings: config.json (next to flowclip.cmd).`);
+  Files are saved under: ${OUT}
+  API keys and settings: ${paths.CONFIG}
+  Your own fonts: ${paths.USER_FONTS}`);
 }
 
 (async () => {
@@ -398,7 +401,7 @@ function help() {
     if (over.style !== undefined && !styles.loadPresets().presets.some(p => p.id === over.style.toLowerCase()))
       throw new Error(`Unknown style "${over.style}". Available: ${styles.loadPresets().presets.map(p => p.id).join(', ')}.`);
     if (over.theme !== undefined && !styles.MODES.includes(over.theme.toLowerCase())) throw new Error(`--theme must be dark or light (got "${over.theme}").`);
-    if (over.font !== undefined && styles.findFont(over.font) === null) throw new Error(`Font "${over.font}" is not in the assets/fonts folder. Available: ${['default', ...styles.listFonts()].join(', ')}.`);
+    if (over.font !== undefined && styles.findFont(over.font) === null) throw new Error(`Font "${over.font}" was not found in ${paths.USER_FONTS} or the bundled fonts. Available: ${['default', ...styles.listFonts()].join(', ')}.`);
     if (splitArg && !(splitSize >= 3)) throw new Error('--split needs a number of 3 or more, e.g. --split=6');
     const cfg = loadConfig();
     if (argv.includes('--help') || argv.includes('-h')) help();

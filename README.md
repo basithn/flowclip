@@ -34,6 +34,21 @@ node src/cli.js render samples/flow-sample-sequence.md
 
 The files appear in `outputs/<date>_<title>/`.
 
+### Installed with npm
+
+```bash
+npm install -g flowclip
+flowclip
+```
+
+When installed this way, your files are kept outside the install folder:
+
+- Settings and API key: `.flowclip/config.json` in your home folder
+- Your own fonts: `.flowclip/fonts/` in your home folder
+- Videos and samples: `flowclip-outputs/` in the folder you run `flowclip` from
+
+The paths for `config.json` and outputs elsewhere on this page apply to the project-folder setup.
+
 ## API key (optional)
 
 Only needed if you want the AI to draft flows. Set `ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, or put the key in `config.json` (created from `config.example.json` on first run). For OpenAI, also set `"provider": "openai"`.

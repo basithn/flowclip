@@ -3,11 +3,10 @@
 const fs = require('fs');
 const path = require('path');
 
-const ROOT = path.join(__dirname, '..', '..');
+const { ROOT, OUT, STATE, BUNDLED_FONTS, USER_FONTS } = require('./paths');
 const PRESETS = path.join(ROOT, 'assets', 'themes', 'presets.json');
-const PREVIEWS = path.join(ROOT, 'outputs', 'style-previews');
-const FONTS = path.join(ROOT, 'assets', 'fonts');
-const STATE = path.join(ROOT, 'style-choice.json'); // kept apart from config.json, which holds the API key
+const PREVIEWS = path.join(OUT, 'style-previews');
+// STATE is kept apart from config.json, which holds the API key
 
 const MODES = ['dark', 'light'];
 const FONT_EXT = /\.(ttf|otf|woff2?)$/i;
@@ -49,9 +48,18 @@ function options() {
   })));
 }
 
-function listFonts() {
-  try { return fs.readdirSync(FONTS).filter(f => FONT_EXT.test(f)).sort((a, b) => a.localeCompare(b)); }
+function fontsIn(dir) {
+  try { return fs.readdirSync(dir).filter(f => FONT_EXT.test(f)); }
   catch { return []; }
+}
+// Bundled fonts plus the user's own (the same folder when run from a project folder).
+function listFonts() {
+  return [...new Set([...fontsIn(USER_FONTS), ...fontsIn(BUNDLED_FONTS)])].sort((a, b) => a.localeCompare(b));
+}
+// A user's font wins over a bundled one with the same file name.
+function fontPath(file) {
+  const own = path.join(USER_FONTS, file);
+  return fs.existsSync(own) ? own : path.join(BUNDLED_FONTS, file);
 }
 // Accepts a file name with or without extension, any case. '' / "default" = the built-in font, null = not found.
 function findFont(name) {
@@ -97,11 +105,11 @@ function forRenderer(model) {
   const p = loadPresets().presets.find(x => x.id === model.style);
   const out = { ...model, colors: p && p[model.theme] ? p[model.theme] : null, fontData: '', fontWeight: '' };
   if (model.font) {
-    out.fontData = fs.readFileSync(path.join(FONTS, model.font)).toString('base64');
+    out.fontData = fs.readFileSync(fontPath(model.font)).toString('base64');
     // A variable font covers all weights; for a single-weight file the browser fakes bold.
     if (/wght|variable|\[.*\]/i.test(model.font)) out.fontWeight = '100 900';
   }
   return out;
 }
 
-module.exports = { loadPresets, options, listFonts, findFont, resolve, forRenderer, readState, saveState, MODES, PRESETS, PREVIEWS, FONTS };
+module.exports = { loadPresets, options, listFonts, findFont, resolve, forRenderer, readState, saveState, MODES, PRESETS, PREVIEWS, FONTS: USER_FONTS };
