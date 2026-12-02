@@ -1,10 +1,6 @@
 {
   "ai": {
-    "provider": "anthropic",
-    "anthropic": {
-      "apiKey": "PASTE_YOUR_ANTHROPIC_API_KEY_HERE",
-      "model": "claude-sonnet-5-5"
-    },
+    "provider": "openAI",
     "openai": {
       "apiKey": "PASTE_YOUR_OPENAI_API_KEY_HERE",
       "model": "gpt-6-luna"
