@@ -18,7 +18,7 @@ const { homeScreen } = require('./lib/home');
 const paths = require('./lib/paths');
 
 const { ROOT, OUT } = paths;
-const VERSION = '1.2.0';
+const VERSION = '1.2.1';
 
 function loadConfig() {
   const p = paths.CONFIG;
