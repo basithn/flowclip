@@ -186,10 +186,8 @@
     }
   }
 
-  function drawFoot(t) {
-    const a = clamp((t - TL.footerStart) / 0.6), F = L.foot;
-    if (a <= 0) return;
-    ctx.globalAlpha = a;
+  function drawFoot() { // static: drawn from frame 0, like the title
+    const F = L.foot;
     let y = F.top;
     if (F.legend) {
       ctx.font = f(14, 800); const w = ctx.measureText('START HERE').width + 20;
@@ -205,7 +203,6 @@
       ctx.font = f(15, 700); ctx.fillStyle = T.body; const w = ctx.measureText(M.credit || '').width;
       ctx.fillText(M.credit || '', W - PAD - w, y);
     }
-    ctx.globalAlpha = 1;
   }
 
   function pathPoint(pts, k) {
@@ -314,7 +311,7 @@
     ctx.save(); ctx.translate(L.body.x, L.body.y); ctx.scale(L.body.s, L.body.s);
     (M.layout === 'sequence' ? drawSeq : drawTree)(t);
     ctx.restore();
-    drawFoot(t);
+    drawFoot();
   }
 
   // ---------- public API ----------
