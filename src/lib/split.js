@@ -28,6 +28,7 @@ function splitText(text, size = DEFAULT_SIZE) {
   const m = parse(text);
   if (m.parseErrors.length) throw new Error('Fix the errors in the flow before splitting.');
   if (String(text).trim().startsWith('{')) throw new Error('Split works on Markdown flows (.md), not JSON.');
+  if (m.layout === 'pipeline') throw new Error('A pipeline flow is a single picture and cannot be split.');
   const ranges = plan(m.items.length, size);
   if (!ranges) throw new Error(`${m.items.length} items can't be split into parts of about ${size} with at least 3 in each.`);
 

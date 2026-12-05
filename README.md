@@ -4,7 +4,7 @@ Turn what you learned into an animated flow video (MP4 + GIF) from a short text 
 
 <img src="docs/demo.gif" alt="flowclip demo" width="420">
 
-- Two layouts: **tree** (what is made of what) and **sequence** (who talks to whom, in what order)
+- Three layouts: **tree** (what is made of what), **sequence** (who talks to whom, in what order) and **pipeline** (stages with the people and systems around them; GIF or image, no MP4)
 - Write the flow yourself, use any chatbot with the bundled prompt, or let OpenAI draft it with your API key
 - 6 styles in dark and light, custom fonts, long flows split into parts
 - Ready-to-paste caption for each video

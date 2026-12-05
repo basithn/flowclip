@@ -57,14 +57,19 @@ const LINKEDIN_GIF_MB = 5;
 
 function formatOf(cfg, override) {
   const f = String(override || (cfg.video && cfg.video.format) || 'both').toLowerCase();
-  if (!['mp4', 'gif', 'both'].includes(f)) throw new Error(`Unknown video format "${f}". Use mp4, gif or both (config.json: video.format).`);
-  return { mp4: f !== 'gif', gif: f !== 'mp4', name: f };
+  if (!['mp4', 'gif', 'both', 'png'].includes(f)) throw new Error(`Unknown video format "${f}". Use mp4, gif, both or png (config.json: video.format).`);
+  return { mp4: f === 'mp4' || f === 'both', gif: f === 'gif' || f === 'both', name: f };
+}
+// The pipeline layout has no MP4: it makes a GIF, or the image only.
+function formatFor(cfg, model, override) {
+  const want = formatOf(cfg, override);
+  return model.layout === 'pipeline' && want.mp4 ? formatOf(cfg, 'gif') : want;
 }
 
 // Makes video.mp4 and/or video.gif in one browser session.
 // Returns { mp4?, gif?, mp4Error?, notes[], browser, headless }.
 async function video(cfg, model, dir, log = () => {}, formatOverride) {
-  const v = cfg.video || {}, want = formatOf(cfg, formatOverride);
+  const v = cfg.video || {}, want = formatFor(cfg, model, formatOverride);
   const mp4Opts = { fps: v.fps || 30, bitrate: v.bitrate || 8000000 };
   const gifFps = v.gifFps || 15, gifWidth = v.gifWidth || 1080;
   const maxMB = v.gifMaxMB || LINKEDIN_GIF_MB;
@@ -120,4 +125,4 @@ function previewHtml(cfg, model, outHtml) {
   fs.writeFileSync(outHtml, out);
 }
 
-module.exports = { still, video, previewHtml, formatOf };
+module.exports = { still, video, previewHtml, formatOf, formatFor };

@@ -18,7 +18,7 @@ const { homeScreen } = require('./lib/home');
 const paths = require('./lib/paths');
 
 const { ROOT, OUT } = paths;
-const VERSION = '1.2.1';
+const VERSION = '1.3.0';
 
 function loadConfig() {
   const p = paths.CONFIG;
@@ -119,14 +119,14 @@ async function pipeline(cfg, state) {
     if (checks.errors.length || checks.warnings.length) say(report(checks));
     const canRegen = state.source === 'ai';
     const ok = !checks.errors.length;
-    const sp = ok && model && !model.part && model.items.length > split.DEFAULT_SIZE ? split.plan(model.items.length) : null;
+    const sp = ok && model && model.layout !== 'pipeline' && !model.part && model.items.length > split.DEFAULT_SIZE ? split.plan(model.items.length) : null;
     say('');
     if (sp) say(`  ${c.bold('[S]')} split into ${sp.length} videos (${sp.map(r => `${String(r.from + model.numberFrom).padStart(2, '0')}-${String(r.to + model.numberFrom).padStart(2, '0')}`).join(', ')}; you can change the size)`);
     say(`  ${ok ? c.bold('[Enter]') + ' looks right, show me the picture   ' : ''}${c.bold('[E]')} edit in ${process.platform === 'win32' ? 'Notepad' : 'your editor'}   ${canRegen ? c.bold('[R]') + ' ask the AI to change it   ' : ''}${c.bold('[Q]')} quit`);
     const a = (await ask('  > ')).toLowerCase();
     if (a === 'q') return say(`  Saved your flow in ${flowFile}`);
     if (a === 'e') { say(`  Opening ${flowFile}. Save and close the editor to continue.`); editFile(flowFile); state.text = fs.readFileSync(flowFile, 'utf8'); continue; }
-    if (a === 's' && model && !model.part && ok) { if (await splitFlow(cfg, state)) return; continue; }
+    if (a === 's' && model && model.layout !== 'pipeline' && !model.part && ok) { if (await splitFlow(cfg, state)) return; continue; }
     if (a === 'r' && canRegen) {
       const fb = await ask('  What should change? ');
       say('  Asking the AI...');
@@ -149,7 +149,7 @@ async function pipeline(cfg, state) {
         model = { ...model, font: '' };
       }
       render.previewHtml(cfg, model, html);
-      say(`  ${c.green('✔')} Picture saved: ${png}   (video ≈ ${info.duration}s, using ${info.browser})`);
+      say(`  ${c.green('✔')} Picture saved: ${png}   (${model.layout === 'pipeline' ? 'GIF' : 'video'} ≈ ${info.duration}s, using ${info.browser})`);
       say(c.grey(`    style: ${model.style} ${model.theme}   font: ${model.font || 'default'}`));
       if (info.warnings.length) say(report({ errors: [], warnings: info.warnings }));
       openPath(png);
@@ -158,8 +158,11 @@ async function pipeline(cfg, state) {
     try { await draw(); }
     catch (e) { say(c.red('  ' + e.message)); return; }
     for (;;) {
-      const def = render.formatOf(cfg).name;
-      say(`\n  ${c.bold('[Enter]')} make ${def === 'both' ? 'MP4 + GIF' : def.toUpperCase() + ' (default)'}   ${c.bold('[M]')} MP4 only   ${c.bold('[G]')} GIF only`);
+      const gifOnly = model.layout === 'pipeline';
+      const def = render.formatFor(cfg, model).name;
+      const enter = def === 'both' ? 'MP4 + GIF' : def === 'png' ? 'image only (default)' : def.toUpperCase() + ' (default)';
+      say(gifOnly ? `\n  ${c.bold('[Enter]')} make ${def === 'png' ? 'image only (default)' : 'the GIF'}   ${c.bold('[G]')} GIF   ${c.bold('[I]')} image only (PNG)   ${c.grey('(this layout has no MP4)')}`
+        : `\n  ${c.bold('[Enter]')} make ${enter}   ${c.bold('[M]')} MP4 only   ${c.bold('[G]')} GIF only   ${c.bold('[I]')} image only (PNG)`);
       say(`  ${c.bold('[T]')} change style   ${c.bold('[F]')} change font`);
       say(`  ${c.bold('[P]')} play the animation in the browser   ${c.bold('[E]')} edit   ${c.bold('[Q]')} quit`);
       const b = (await ask('  > ')).toLowerCase();
@@ -176,9 +179,10 @@ async function pipeline(cfg, state) {
         }
         continue;
       }
-      if (b === 'm') return makeVideo(cfg, model, state.dir, 'mp4');
+      if (b === 'm' && !gifOnly) return makeVideo(cfg, model, state.dir, 'mp4');
       if (b === 'g') return makeVideo(cfg, model, state.dir, 'gif');
-      if (b !== '') { say(c.yellow('  Press Enter, M, G, T, F, P, E or Q.')); continue; }
+      if (b === 'i') return makeVideo(cfg, model, state.dir, 'png');
+      if (b !== '') { say(c.yellow(`  Press Enter, ${gifOnly ? '' : 'M, '}G, I, T, F, P, E or Q.`)); continue; }
       return makeVideo(cfg, model, state.dir);
     }
   }
@@ -193,7 +197,15 @@ function newOutDir(title) {
 }
 async function makeVideo(cfg, model, dir, format, opts = {}) {
   const cap = path.join(dir, 'caption.txt');
-  const want = render.formatOf(cfg, format);
+  const want = render.formatFor(cfg, model, format);
+  if (want.name === 'png') { // cover.png is already drawn; only the caption is left
+    const r = { png: path.join(dir, 'cover.png'), notes: [] };
+    fs.writeFileSync(cap, caption(model, cfg));
+    say(`  ${c.green('✔')} Image saved: ${r.png}`);
+    say(`  ${c.green('✔')} Caption saved: ${cap}`);
+    if (!opts.quiet) { say(''); postingTips(r); openPath(dir); }
+    return r;
+  }
   say(`  Making the ${want.name === 'both' ? 'MP4 and GIF' : want.name.toUpperCase()} (usually under a minute)...`);
   const r = await render.video(cfg, model, dir, m => say(c.yellow('  ' + m)), format);
   fs.writeFileSync(cap, caption(model, cfg));
@@ -213,6 +225,7 @@ async function makeVideo(cfg, model, dir, format, opts = {}) {
   return r;
 }
 function postingTips(r) {
+  if (r.png) say('  LinkedIn image post: upload cover.png with the photo button.');
   if (r.mp4) say('  LinkedIn video post: upload video.mp4 with the video button.');
   if (r.gif) say('  LinkedIn GIF post:   upload video.gif with the PHOTO button (the video button freezes it).');
   say('  Paste caption.txt as the post text.');
@@ -259,12 +272,12 @@ async function splitFlow(cfg, state) {
   // Measured: a tree part with more than ~22 rows (items + their children) renders below ~80%.
   const rows = parts.map(p => { const m = parse(p.text); return m.layout === 'tree' ? m.items.reduce((n, it) => n + 1 + it.children.length, m.root ? 1 : 0) : 0; });
   if (Math.max(...rows) > 22) say(c.yellow(`  Tip: these parts have many sub-items and will be drawn small. Fewer steps per video (e.g. 4) or 2-3 children per step read better.`));
-  const def = render.formatOf(cfg).name, fmt = def === 'both' ? 'MP4 + GIF' : def.toUpperCase();
-  say(`\n  ${c.bold('[Enter]')} make all ${parts.length} videos now (${fmt})   ${c.bold('[M]')} all MP4 only   ${c.bold('[G]')} all GIF only`);
+  const def = render.formatOf(cfg).name, fmt = def === 'both' ? 'MP4 + GIF' : def === 'png' ? 'images only' : def.toUpperCase();
+  say(`\n  ${c.bold('[Enter]')} make all ${parts.length} parts now (${fmt})   ${c.bold('[M]')} all MP4 only   ${c.bold('[G]')} all GIF only   ${c.bold('[I]')} all images only`);
   say(`  ${c.bold('[O]')} one at a time, with preview   ${c.bold('[B]')} back`);
   const b = (await ask('  > ')).toLowerCase();
   if (b === 'b') return false;
-  if (!['', 'm', 'g', 'o'].includes(b)) { say(c.yellow('  Press Enter, M, G, O or B.')); return false; }
+  if (!['', 'm', 'g', 'i', 'o'].includes(b)) { say(c.yellow('  Press Enter, M, G, I, O or B.')); return false; }
   if (b === 'o') {
     for (let k = 0; k < parts.length; k++) {
       say(c.bold(`\n  Part ${k + 1} of ${parts.length}`));
@@ -272,7 +285,7 @@ async function splitFlow(cfg, state) {
     }
     return true;
   }
-  await renderParts(cfg, parts, state.dir, b === 'm' ? 'mp4' : b === 'g' ? 'gif' : undefined, state.over);
+  await renderParts(cfg, parts, state.dir, b === 'm' ? 'mp4' : b === 'g' ? 'gif' : b === 'i' ? 'png' : undefined, state.over);
   openPath(state.dir);
   return true;
 }
@@ -314,12 +327,13 @@ async function fromFile(cfg, given, over) {
 function samples(open = true) {
   const dir = path.join(OUT, 'samples');
   fs.mkdirSync(dir, { recursive: true });
-  for (const f of ['flow-sample-tree.md', 'flow-sample-sequence.md', 'flow-sample-long.md', 'ai-prompt.txt'])
+  for (const f of ['flow-sample-tree.md', 'flow-sample-sequence.md', 'flow-sample-long.md', 'flow-sample-pipeline.md', 'ai-prompt.txt'])
     fs.copyFileSync(path.join(ROOT, 'samples', f), path.join(dir, f));
   say(`\n  Sample files saved in ${dir}`);
   say('    flow-sample-tree.md       a folder/topic tree with cards');
   say('    flow-sample-sequence.md   a message flow between actors');
   say('    flow-sample-long.md       a 12-step flow to try splitting into several videos');
+  say('    flow-sample-pipeline.md   stages with people and systems (GIF only)');
   say('    ai-prompt.txt             paste into ChatGPT or Claude, replace <<TOPIC>>, and it replies in this format');
   if (open) openPath(dir);
 }
@@ -363,6 +377,7 @@ async function batch(cfg, file, onlyCheck, format, splitSize, over) {
   if (!info.fontOk) say(c.yellow(`  ! "${model.font}" could not be used as a font; the default font was used.`));
   render.previewHtml(cfg, model, path.join(dir, 'preview.html'));
   if (info.warnings.length) say(report({ errors: [], warnings: info.warnings }));
+  if (model.layout === 'pipeline' && format && ['mp4', 'both'].includes(format.toLowerCase())) say(c.yellow('  ! The pipeline layout has no MP4; making the GIF.'));
   await makeVideo(cfg, model, dir, format);
   say(`OUTPUT_DIR=${dir}`);
 }
@@ -375,7 +390,7 @@ function help() {
   flowclip sample               save the sample flow files and the AI prompt
   flowclip check <flow.md>      check a flow and print the text preview
   flowclip render <flow.md>     check, then make cover.png, video.mp4, video.gif and caption.txt without questions
-      --format=mp4|gif|both       which files to make (default: video.format in config.json, else both)
+      --format=mp4|gif|both|png   which files to make (default: video.format in config.json, else both)
       --split[=6]                 split a long flow into several videos of about 6 steps each
       --style=blueprint           colour style (see assets/themes/presets.json)
       --theme=dark|light

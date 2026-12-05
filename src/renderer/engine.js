@@ -47,7 +47,7 @@
 
   // ---------- timeline ----------
   function timeline() {
-    const step = (M.stepMs || 1100) / 1000, intro = 0.5, n = M.items.length;
+    const step = (M.stepMs || 1100) / 1000 * (M.layout === 'pipeline' ? 2 : 1), intro = 0.5, n = M.items.length;
     const itemsEnd = intro + n * step, footerStart = itemsEnd + 0.2;
     return { step, intro, n, itemsEnd, footerStart, total: footerStart + 0.6 + 2.0,
              start: i => intro + i * step };
@@ -86,6 +86,7 @@
     head.chipY = y + 4;
     y += head.chips.length ? 30 + 24 : 8;
     const bodyTop = y;
+    if (M.layout === 'pipeline') return layoutPipePage(head, bodyTop, warnings);
 
     const foot = { legend: M.layout === 'tree' && M.items.some(i => i.start) };
     let fh = foot.legend ? 34 : 0;
@@ -164,6 +165,194 @@
       return r;
     });
     return { kind: 'sequence', h: y, actors, aLines, ax, boxW, boxH, msgs };
+  }
+
+  // ---------- pipeline layout ----------
+  // Three columns: human boxes, a top-to-bottom chain of agent cards, system/tool boxes.
+  const PS = 148, PG = 66, PC = BW - 2 * PS - 2 * PG, PGAP = 24, PHEAD = 28;
+  function layoutPipePage(head, bodyTop, warnings) {
+    const has = k => M.items.some(i => i[k]);
+    const names = String(M.legend || '').split('|').map(s => s.trim());
+    const legend = [['agent', 'Agent'], ['human', 'Human step'], ['system', 'System'], ['tool', 'Tool'], ['out', 'Output']]
+      .map(([kind, d], k) => ({ kind, text: names[k] || d }))
+      .filter(e => e.kind === 'agent' || (e.kind === 'out' ? M.items.some(i => i.out.length) : has(e.kind)));
+    ctx.font = f(13);
+    legend.forEach(e => { e.w = 20 + ctx.measureText(e.text).width; });
+    const lw = legend.reduce((n, e) => n + e.w, 0) + 22 * (legend.length - 1);
+    if (lw > BW) warnings.push('The legend is wider than the picture; use shorter names in "legend:".');
+    let lines = wrap(M.footer, BW, f(20, 800), warnings, 'the footer');
+    if (lines.length > 2) { warnings.push('Footer is longer than 2 lines; it was cut.'); lines = lines.slice(0, 2); }
+    const credit = [M.creditNote, M.credit].filter(Boolean).join('  \u00b7  ');
+    const fh = 20 + (lines.length ? 20 + lines.length * 26 : 0) + (credit ? 24 : 0);
+    const foot = { pipe: true, legend, lw, lines, credit, top: H - PAD - fh };
+    const body = layoutPipe(warnings);
+    const avail = foot.top - 18 - bodyTop;
+    // Spare height goes into the gaps between stages (up to a limit) before centring.
+    const n = M.items.length, extra = n > 1 ? clamp((avail - body.h) / (n - 1), 0, 22) : 0;
+    body.stages.forEach((s, i) => { s.y += i * extra; });
+    body.h += extra * (n - 1);
+    const s = Math.min(1, avail / body.h);
+    if (s < 0.85) warnings.push(`Content is dense and was scaled to ${Math.round(s * 100)}%; use fewer stages or shorter text for readability.`);
+    body.s = s; body.x = PAD + (BW - BW * s) / 2; body.y = bodyTop + Math.max(0, (avail - body.h * s) / 2);
+    return { head, foot, body, warnings, scale: s };
+  }
+
+  // A wider font gets slightly smaller small print before anything is cut or warned about.
+  function shrink(text, maxW, px, min, w) {
+    ctx.font = f(px, w);
+    while (px > min && ctx.measureText(text).width > maxW) { px -= 0.5; ctx.font = f(px, w); }
+    return px;
+  }
+  function layoutPipe(warnings) {
+    let y = PHEAD + 8;
+    const cx = PS + PG, tw = PC - 62;
+    const stages = M.items.map((it, i) => {
+      const id = `stage ${i + 1}`;
+      const title = wrap(it.name, tw, f(17, 800), warnings, `${id}'s name`);
+      const desc = wrap(it.desc, tw, f(14), warnings, `${id}'s description`);
+      // Output tags flow onto as many rows as they need.
+      const tags = []; let tx = 0, row = 0;
+      ctx.font = f(12, 700, true);
+      it.out.forEach(o => {
+        const ft = fit(o, tw - 16, f(12, 700, true)), w = ctx.measureText(ft.s).width + 16;
+        if (ft.cut) warnings.push(`Output "${o}" is too long and was shortened.`);
+        if (tx && tx + w > tw) { tx = 0; row++; }
+        tags.push({ text: ft.s, x: tx, row, w }); tx += w + 7;
+      });
+      const textH = 14 + title.length * 21 + 4 + desc.length * 18 + (tags.length ? 6 + (row + 1) * 27 : 0) + 10;
+      const sideBox = (b, kind) => {
+        if (!b) return null;
+        const t = wrap(b.title, PS - 24, f(15, 800), warnings, `${id}'s ${kind} title`);
+        const note = wrap(b.note, PS - 24, f(12.5), warnings, `${id}'s ${kind} note`);
+        const head = (b.tag || (kind === 'human' ? 'Human' : kind)).toUpperCase(), tagPx = shrink(head, PS - 20, 10.5, 8.5, 800);
+        const tag = fit(head, PS - 20, f(tagPx, 800));
+        if (tag.cut) warnings.push(`${id}'s ${kind} heading is too long and was shortened.`);
+        const [toPx, fromPx] = [b.to, b.from].map(l => {
+          const px = shrink(l, PG - 4, 12.5, 10.5, 700);
+          if (l && ctx.measureText(l).width > PG - 4) warnings.push(`Arrow label "${l}" is too wide for the gap; use a shorter word.`);
+          return px;
+        });
+        return { kind, tag: tag.s, tagPx, toPx, fromPx, title: t, note, to: b.to, from: b.from, h: 12 + 14 + t.length * 18 + note.length * 16 + 10 };
+      };
+      const left = sideBox(it.human, 'human');
+      const right = sideBox(it.system, 'system') || sideBox(it.tool, 'tool');
+      const h = Math.max(textH, left ? left.h : 0, right ? right.h : 0, 74);
+      const st = { i, x: cx, y, w: PC, h, title, desc, tags, left, right };
+      y += h + PGAP;
+      return st;
+    });
+    return { kind: 'pipeline', h: y - PGAP + 8, cx, stages };
+  }
+
+  function arrow(x1, y1, x2, y2, color) {
+    const a = Math.atan2(y2 - y1, x2 - x1);
+    if (Math.hypot(x2 - x1, y2 - y1) < 9) return;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2 - 7 * Math.cos(a), y2 - 7 * Math.sin(a)); ctx.lineWidth = 2; ctx.strokeStyle = color; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2, y2); ctx.lineTo(x2 - 9 * Math.cos(a - 0.5), y2 - 9 * Math.sin(a - 0.5)); ctx.lineTo(x2 - 9 * Math.cos(a + 0.5), y2 - 9 * Math.sin(a + 0.5)); ctx.closePath(); ctx.fillStyle = color; ctx.fill();
+  }
+  function boxStyle(kind, x, y, w, h, r) { // shared by the side boxes and the legend swatches
+    const blue = T.palette[4 % T.palette.length];
+    rr(x, y, w, h, r);
+    if (kind === 'human') { ctx.setLineDash(h < 20 ? [3, 2] : [6, 4]); ctx.strokeStyle = T.muted; }
+    else if (kind === 'system') { ctx.fillStyle = tint(blue, 0.1); ctx.fill(); ctx.strokeStyle = tint(blue, 0.55); }
+    else if (kind === 'tool') { ctx.fillStyle = T.panel; ctx.fill(); ctx.strokeStyle = T.line; }
+    else if (kind === 'out') { ctx.fillStyle = tint(T.palette[1 % T.palette.length], 0.12); ctx.fill(); ctx.strokeStyle = tint(T.palette[1 % T.palette.length], 0.45); }
+    else ctx.strokeStyle = T.palette[1 % T.palette.length];
+    ctx.lineWidth = 1.5; ctx.stroke(); ctx.setLineDash([]);
+  }
+
+  // The order in which one stage's arrows appear. A box that only feeds the agent (an input) goes first.
+  function pipeArrows(s) {
+    const of = b => !b ? [] : [b.to && { b, dir: 'to' }, b.from && { b, dir: 'from' }].filter(Boolean);
+    const input = s.right && s.right.from && !s.right.to;
+    return input ? [...of(s.right), ...of(s.left)] : [...of(s.left), ...of(s.right)];
+  }
+  // How far each part of stage i has got at time t (0..1). The card comes first, then each arrow, then the link down.
+  function pipeState(s, i, t) {
+    const p = clamp((t - TL.start(i)) / TL.step), list = pipeArrows(s), last = i === TL.n - 1;
+    const slots = list.length + (last ? 0 : 1), slot = slots ? 0.74 / slots : 0, from = 0.18;
+    const part = k => ease(clamp((p - from - k * slot) / (slot * 0.8)));
+    const arrows = list.map((a, k) => ({ ...a, k: part(k) }));
+    // A box fades in with its first arrow; a box without arrows fades in with the card.
+    const box = b => { const k = list.findIndex(a => a.b === b); return k < 0 ? ease(clamp(p / 0.16)) : ease(clamp((p - from - k * slot) / (slot * 0.4))); };
+    const active = t >= TL.start(i) && (!last ? t < TL.start(i + 1) : t < TL.itemsEnd + 0.15);
+    return { card: ease(clamp(p / 0.16)), arrows, box, down: last ? 0 : part(list.length), active };
+  }
+
+  function drawPipe(t) {
+    const B = L.body, cols = M.columns || [], blue = T.palette[4 % T.palette.length];
+    const col = i => T.palette[[1, 2, 0, 5, 3, 4][i % 6] % T.palette.length];
+    // column headings and the panel around the agent chain
+    ctx.textAlign = 'center'; ctx.font = f(12, 800); ctx.fillStyle = T.muted;
+    [PS / 2, BW / 2, BW - PS / 2].forEach((x, k) => ctx.fillText((cols[k] || ['People', 'Agents', 'Systems & Tools'][k]).toUpperCase(), x, 14));
+    rr(B.cx - 7, PHEAD, PC + 14, B.h - PHEAD, 16); ctx.fillStyle = tint(col(0), 0.04); ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = tint(col(0), 0.25); ctx.stroke();
+    ctx.textAlign = 'left';
+
+    B.stages.forEach((s, i) => {
+      const c = col(i), st = pipeState(s, i, t);
+      if (st.card <= 0) return;
+      ctx.save(); ctx.globalAlpha = st.card;
+      if (st.active) { rr(s.x - 3, s.y - 3, s.w + 6, s.h + 6, 14); ctx.lineWidth = 4; ctx.strokeStyle = tint(c, 0.35); ctx.stroke(); }
+      rr(s.x, s.y, s.w, s.h, 11); ctx.fillStyle = T.panel; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = tint(c, 0.5); ctx.stroke();
+      ctx.save(); rr(s.x, s.y, s.w, s.h, 11); ctx.clip(); ctx.fillStyle = c; ctx.fillRect(s.x, s.y, 6, s.h); ctx.restore();
+      ctx.beginPath(); ctx.arc(s.x + 29, s.y + 24, 13, 0, 7); ctx.fillStyle = c; ctx.fill();
+      ctx.font = f(14, 800); ctx.fillStyle = T.panel; ctx.textAlign = 'center'; ctx.fillText(String(i + 1 + OFF()), s.x + 29, s.y + 29); ctx.textAlign = 'left';
+      const x = s.x + 50; let y = s.y + 14;
+      ctx.font = f(17, 800); ctx.fillStyle = T.text; s.title.forEach(l => { ctx.fillText(l, x, y + 16); y += 21; });
+      y += 4;
+      ctx.font = f(14); ctx.fillStyle = T.body; s.desc.forEach(l => { ctx.fillText(l, x, y + 13); y += 18; });
+      y += 6;
+      s.tags.forEach(g => {
+        const gy = y + g.row * 27;
+        rr(x + g.x, gy, g.w, 22, 5); ctx.fillStyle = tint(c, 0.1); ctx.fill(); ctx.lineWidth = 1; ctx.strokeStyle = tint(c, 0.4); ctx.stroke();
+        ctx.font = f(12, 700, true); ctx.fillStyle = T.text; ctx.fillText(g.text, x + g.x + 8, gy + 15);
+      });
+      ctx.restore();
+      const next = B.stages[i + 1];
+      if (next && st.down > 0) arrow(s.x + s.w / 2, s.y + s.h + 2, s.x + s.w / 2, s.y + s.h + 2 + (next.y - s.y - s.h - 4) * st.down, T.muted);
+
+      [[s.left, 0, s.x, PS], [s.right, BW - PS, s.x + s.w, BW - PS]].forEach(([b, bx, cardEdge, boxEdge]) => {
+        if (!b) return;
+        const alpha = st.box(b); if (alpha <= 0) return;
+        ctx.save(); ctx.globalAlpha = alpha;
+        const mid = s.y + s.h / 2, by = mid - b.h / 2;
+        boxStyle(b.kind, bx, by, PS, b.h, 10);
+        let ty = by + 12;
+        ctx.font = f(b.tagPx, 800); ctx.fillStyle = b.kind === 'system' ? blue : T.muted; ctx.fillText(b.tag, bx + 10 + (b.tagPx < 10.5 ? 0 : 2), ty + 9); ty += 14;
+        ctx.font = f(15, 800); ctx.fillStyle = T.text; b.title.forEach(l => { ctx.fillText(l, bx + 12, ty + 14); ty += 18; });
+        ctx.font = f(12.5); ctx.fillStyle = T.muted; b.note.forEach(l => { ctx.fillText(l, bx + 12, ty + 13); ty += 16; });
+        const ac = b.kind === 'human' ? c : b.kind === 'system' ? blue : T.muted;
+        const both = b.to && b.from, lx = (cardEdge + boxEdge) / 2;
+        const label = (text, ly, px) => { ctx.font = f(px, 700); ctx.fillStyle = T.text; ctx.textAlign = 'center'; ctx.fillText(text, lx, ly); ctx.textAlign = 'left'; };
+        st.arrows.filter(a => a.b === b && a.k > 0).forEach(({ dir, k }) => {
+          const out = dir === 'to', ay = mid + (both ? (out ? -11 : 11) : 0);
+          const x1 = out ? cardEdge : boxEdge, x2 = out ? boxEdge : cardEdge;
+          arrow(x1, ay, x1 + (x2 - x1) * k, ay, ac);
+          ctx.globalAlpha = k;
+          label(b[dir], !out && both ? ay + 17 : ay - 7, out ? b.toPx : b.fromPx);
+          ctx.globalAlpha = alpha;
+        });
+        ctx.restore();
+      });
+    });
+  }
+
+  function drawPipeFoot() {
+    const F = L.foot;
+    let x = (W - F.lw) / 2, y = F.top;
+    F.legend.forEach(e => {
+      boxStyle(e.kind, x, y + 2, 13, 13, 4);
+      ctx.font = f(13); ctx.fillStyle = T.muted; ctx.fillText(e.text, x + 20, y + 13);
+      x += e.w + 22;
+    });
+    y += 20;
+    ctx.textAlign = 'center';
+    if (F.lines.length) {
+      y += 10; ctx.beginPath(); ctx.moveTo(PAD, y); ctx.lineTo(W - PAD, y); ctx.lineWidth = 1; ctx.strokeStyle = T.line; ctx.stroke(); y += 10;
+      ctx.font = f(20, 800); ctx.fillStyle = T.text; F.lines.forEach(l => { ctx.fillText(l, W / 2, y + 21); y += 26; });
+    }
+    if (F.credit) { ctx.font = f(13.5); ctx.fillStyle = T.credit; ctx.fillText(F.credit, W / 2, y + 20); }
+    ctx.textAlign = 'left';
   }
 
   // ---------- drawing ----------
@@ -309,9 +498,9 @@
     ctx.fillStyle = T.bg; ctx.fillRect(0, 0, W, H);
     drawHead(t);
     ctx.save(); ctx.translate(L.body.x, L.body.y); ctx.scale(L.body.s, L.body.s);
-    (M.layout === 'sequence' ? drawSeq : drawTree)(t);
+    (M.layout === 'sequence' ? drawSeq : M.layout === 'pipeline' ? drawPipe : drawTree)(t);
     ctx.restore();
-    drawFoot();
+    (L.foot.pipe ? drawPipeFoot : drawFoot)();
   }
 
   // ---------- public API ----------
